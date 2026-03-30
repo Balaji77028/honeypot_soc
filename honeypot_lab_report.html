@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WB2 — Honeypot Deployment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oxanium:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0b0a;
+      --bg2: #111211;
+      --bg3: #161816;
+      --border: #2a2e2a;
+      --orange: #ff8c00;
+      --orange2: #e06000;
+      --green: #4ec94e;
+      --green2: #2a5c2a;
+      --text: #c8d0c8;
+      --muted: #7a8a7a;
+      --label: #ff8c00;
+      --mono: 'Share Tech Mono', monospace;
+      --display: 'Oxanium', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .wb-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .topbar h1 {
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 700;
+      color: #e8f0e8;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      text-transform: uppercase;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      padding: 28px 32px;
+      max-width: 1100px;
+    }
+
+    /* ── THREE CARD ROW ── */
+    .card-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2px;
+      border: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--bg2);
+      padding: 20px 22px 22px;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+
+    .card:last-child {
+      border-right: none;
+    }
+
+    .card-label {
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .card h2 {
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 600;
+      color: #dde8dd;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .card p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+
+    /* highlight inline */
+    .hl-orange {
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .hl-green {
+      color: var(--green);
+    }
+
+    /* pill tags */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      font-size: 10px;
+      padding: 3px 9px;
+      border: 1px solid;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-orange {
+      border-color: var(--orange2);
+      color: var(--orange);
+      background: rgba(255, 140, 0, 0.06);
+    }
+
+    .tag-green {
+      border-color: #3a6e3a;
+      color: var(--green);
+      background: rgba(78, 201, 78, 0.06);
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--orange);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-header::before {
+      content: '//';
+      color: var(--muted);
+    }
+
+    .section-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      background: #0d0f0d;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--orange);
+      padding: 14px 18px;
+      margin-bottom: 28px;
+      font-size: 12.5px;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: block;
+    }
+
+    .code-comment {
+      color: var(--muted);
+    }
+
+    .code-cmd {
+      color: var(--orange);
+    }
+
+    .code-param {
+      color: var(--green);
+    }
+
+    .code-val {
+      color: #8ecf8e;
+    }
+
+    .code-pipe {
+      color: #cc7700;
+      margin: 0 4px;
+    }
+
+    /* ── FINDINGS LIST ── */
+    .findings {
+      margin-bottom: 28px;
+    }
+
+    .finding-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+      transition: background 0.15s;
+    }
+
+    .finding-item:first-child {
+      border-top: 1px solid var(--border);
+    }
+
+    .finding-item:hover {
+      background: var(--bg3);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--orange);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .finding-item p {
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .finding-item p strong {
+      color: #e0e8e0;
+      font-weight: 600;
+    }
+
+    .finding-item p .conclusion-label {
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    /* ── STEP FLOW ── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2px;
+      margin-bottom: 28px;
+    }
+
+    .step-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      position: relative;
+    }
+
+    .step-num {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .step-card h3 {
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--orange);
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .step-card .step-note {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: #5a7a5a;
+      border-left: 2px solid var(--green2);
+      padding-left: 8px;
+    }
+
+    /* ── TOOL ROW ── */
+    .tool-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      border: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .tool-card {
+      background: var(--bg2);
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .tool-card:last-child {
+      border-right: none;
+    }
+
+    .tool-name {
+      font-family: var(--display);
+      font-size: 12px;
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+
+    .tool-desc {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* ── METRICS BAR ── */
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+      margin-top: 8px;
+    }
+
+    .metric {
+      padding: 22px 24px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .metric:last-child {
+      border-right: none;
+    }
+
+    .metric-val {
+      font-family: var(--display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--orange);
+      display: block;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ── INSIGHT BOX ── */
+    .insight-box {
+      background: #0e100e;
+      border: 1px solid #3a4a3a;
+      border-left: 3px solid var(--green);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .insight-icon {
+      font-size: 16px;
+      color: var(--green);
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .insight-text {
+      font-size: 12px;
+      color: #9aaa9a;
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    .insight-text strong {
+      color: #b8ccb8;
+      font-style: normal;
+    }
+
+    /* ── FIREWALL TABLE ── */
+    .fw-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 28px;
+    }
+
+    .fw-table th {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-align: left;
+      padding: 8px 14px;
+      background: #0d0f0d;
+      border: 1px solid var(--border);
+      font-weight: 400;
+      text-transform: uppercase;
+    }
+
+    .fw-table td {
+      font-size: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      color: var(--text);
+    }
+
+    .fw-table td.allow {
+      color: var(--green);
+    }
+
+    .fw-table td.lock {
+      color: #e05050;
+    }
+
+    .fw-table td.port {
+      color: var(--orange);
+    }
+
+    .fw-table tr:hover td {
+      background: var(--bg3);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="wb-tag">// WB2</span>
+      <h1>Honeypot Deployment &amp; Threat Intelligence</h1>
+    </div>
+    <span class="badge">Honey Pot</span>
+  </div>
+
+  <div class="main">
+
+    <!-- THREE CARDS -->
+    <div class="card-row">
+      <div class="card">
+        <div class="card-label">Objective</div>
+        <h2>Deploy a Live Honeypot</h2>
+        <p>Deploy a multi-honeypot platform on cloud infrastructure, capture real-world attacker behavior, and analyze
+          threat data using Kibana dashboards and IP reputation feeds.</p>
+        <div class="tags">
+          <span class="tag tag-orange">T-Pot Standard</span>
+          <span class="tag tag-orange">Cloud VM (Vultr)</span>
+          <span class="tag tag-green">Kibana / ELK</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Lab Environment</div>
+        <h2>Stack Used</h2>
+        <p>Cloud compute: <span class="hl-orange">4 vCPU / 8 GB RAM</span>. T-Pot ISO uploaded via cloud console.
+          Internal admin locked to <span class="hl-orange">attacker.local</span> IP only.</p>
+        <p>Honeypot ports: <span class="hl-green">TCP/UDP 1–65535</span> open to internet. Admin ports <span
+            class="hl-orange">64294–64297</span> restricted.</p>
+        <div class="tags">
+          <span class="tag tag-green">Sysmon</span>
+          <span class="tag tag-orange">T-Pot ISO</span>
+          <span class="tag tag-green">Splunk Universal Fwd</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Telemetry Captured</div>
+        <h2>Threat Sources</h2>
+        <p>Honeypot services: <span class="hl-orange">Cowrie · Dionaea · HoneyTrap · Mailoney</span></p>
+        <div class="tags" style="margin-bottom:10px;">
+          <span class="tag tag-orange">SSH Brute Force</span>
+          <span class="tag tag-orange">Port Scans</span>
+          <span class="tag tag-green">Bot Traffic</span>
+          <span class="tag tag-green">Tor Exit Nodes</span>
+          <span class="tag tag-orange">Mass Scanners</span>
+          <span class="tag tag-green">Known Attackers</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPLOYMENT STEPS -->
+    <div class="section-header">Deployment Procedure</div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">STEP 01</div>
+        <h3>Provision Cloud VM</h3>
+        <p>Spin up standard compute instance. Upload T-Pot ISO as custom image via cloud console.</p>
+        <p class="step-note">Min specs: 4 vCPU · 8 GB RAM · 128 GB SSD</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 02</div>
+        <h3>Pre-Deploy Firewall</h3>
+        <p>Restrict ALL TCP/UDP ports 1–65535 to your IP only before first boot.</p>
+        <p class="step-note">Critical — skip this and the internet owns your setup config</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 03</div>
+        <h3>Install T-Pot Standard</h3>
+        <p>Remove ISO post-boot. Select Standard edition. Set web interface credentials.</p>
+        <p class="step-note">Portal accessible via HTTPS on assigned port</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 04</div>
+        <h3>Access Web Portal</h3>
+        <p>Navigate to HTTPS endpoint. Verify Attack Map, Kibana, Cockpit, CyberChef load correctly.</p>
+        <p class="step-note">All tools in one unified T-Pot interface</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 05</div>
+        <h3>Go Live — Open Ports</h3>
+        <p>Modify firewall: allow all IPs on ports 1–65535. Keep admin ports locked down.</p>
+        <p class="step-note">Attacks begin arriving within minutes of going live</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 06</div>
+        <h3>Monitor &amp; Analyze</h3>
+        <p>Query Kibana dashboards. Analyze IP reputation, geo distribution, and attack vectors.</p>
+        <p class="step-note">Use HoneyTrap dashboard for deep dive analysis</p>
+      </div>
+    </div>
+
+    <!-- KIBANA QUERY -->
+    <div class="section-header">Kibana Query &amp; Analysis</div>
+    <div class="code-block">
+      <span class="code-line"><span class="code-comment">// Query: Top attacking IPs with reputation
+          tagging</span></span>
+      <span class="code-line"><span class="code-cmd">index</span><span class="code-val">=honeypot</span> <span
+          class="code-cmd">tags</span><span class="code-val">="known_attacker" OR tags="mass_scanner" OR
+          tags="bot"</span></span>
+      <span class="code-line"><span class="code-pipe">|</span> <span class="code-param">stats</span> <span
+          class="code-val">count</span> <span class="code-param">by</span> <span class="code-val">src_ip, tags, country,
+          honeypot_type</span></span>
+      <span class="code-line"><span class="code-pipe">|</span> <span class="code-param">sort</span> <span
+          class="code-val">-count</span></span>
+      <span class="code-line"><span class="code-pipe">|</span> <span class="code-param">table</span> <span
+          class="code-val">src_ip country tags honeypot_type count</span></span>
+    </div>
+
+    <!-- FIREWALL RULES -->
+    <div class="section-header">Firewall Rule Configuration</div>
+    <table class="fw-table">
+      <thead>
+        <tr>
+          <th>Protocol</th>
+          <th>Port Range</th>
+          <th>Source</th>
+          <th>Action</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>TCP</td>
+          <td class="port">1 – 65535</td>
+          <td>0.0.0.0/0</td>
+          <td class="allow">ALLOW</td>
+          <td>Honeypot attack surface</td>
+        </tr>
+        <tr>
+          <td>UDP</td>
+          <td class="port">1 – 65535</td>
+          <td>0.0.0.0/0</td>
+          <td class="allow">ALLOW</td>
+          <td>Honeypot attack surface</td>
+        </tr>
+        <tr>
+          <td>TCP</td>
+          <td class="port">64294 – 64297</td>
+          <td>YOUR_IP/32</td>
+          <td class="lock">RESTRICT</td>
+          <td>Admin portal — your IP only</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- TOOLS ROW -->
+    <div class="section-header">Monitoring Tools</div>
+    <div class="tool-row">
+      <div class="tool-card">
+        <div class="tool-name">Attack Map</div>
+        <div class="tool-desc">Real-time global threat viz</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Kibana</div>
+        <div class="tool-desc">ELK dashboards &amp; KQL queries</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Cockpit</div>
+        <div class="tool-desc">System admin &amp; health panel</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">CyberChef</div>
+        <div class="tool-desc">Payload decode &amp; analysis</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Spiderfoot</div>
+        <div class="tool-desc">OSINT &amp; threat intel pivot</div>
+      </div>
+    </div>
+
+    <!-- FINDINGS -->
+    <div class="section-header">Findings &amp; Observations</div>
+    <div class="findings">
+      <div class="finding-item">
+        <div class="dot"></div>
+        <p><strong>Real-time attack traffic</strong> began within minutes of going live — bots and mass scanners probing
+          every open port simultaneously from multiple countries.</p>
+      </div>
+      <div class="finding-item">
+        <div class="dot"></div>
+        <p><strong>IP reputation analysis in Kibana</strong> categorized inbound attackers as: known attackers, mass
+          scanners, bots, and Tor exit nodes — demonstrating automated threat classification at scale.</p>
+      </div>
+      <div class="finding-item">
+        <div class="dot"></div>
+        <p><strong>Geographic breakdown</strong> confirmed distributed attack origin — no single country dominant,
+          validating the global automated scanning landscape observed via HoneyTrap dashboard.</p>
+      </div>
+      <div class="finding-item">
+        <div class="dot"></div>
+        <p><strong>Cowrie SSH honeypot</strong> captured credential stuffing attempts and shell command sequences —
+          providing raw attacker TTPs for threat hunting practice.</p>
+      </div>
+      <div class="finding-item">
+        <div class="dot"></div>
+        <p><span class="conclusion-label">Conclusion:</span> Successfully established real-world threat intelligence
+          pipeline — Kibana KQL skills validated against live attack data. Firewall segmentation maintained admin
+          isolation throughout observation window.</p>
+      </div>
+    </div>
+
+    <!-- INSIGHT -->
+    <div class="insight-box">
+      <span class="insight-icon">▸</span>
+      <p class="insight-text"><strong>Key Takeaway:</strong> Running a honeypot is one of the fastest ways to build SIEM
+        querying skills with real data. Within hours of going live the attack map fills up — proving that
+        <strong>"everybody is just scanning everybody."</strong> The signal-to-noise ratio is why SOC analysts must
+        triage fast.</p>
+    </div>
+
+    <!-- METRICS BAR -->
+    <div class="metrics-bar">
+      <div class="metric">
+        <span class="metric-val">20+</span>
+        <span class="metric-label">Honeypot Services</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">~mins</span>
+        <span class="metric-label">Time to First Attack</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">4</span>
+        <span class="metric-label">Admin Ports Locked</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">5</span>
+        <span class="metric-label">Monitoring Tools</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">2</span>
+        <span class="metric-label">Firewall Rule Sets</span>
+      </div>
+    </div>
+
+  </div>
+</body>
+
+</html>
